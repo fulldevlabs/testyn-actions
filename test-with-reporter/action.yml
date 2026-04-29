@@ -1,0 +1,54 @@
+name: Test with Testyn reporter
+description: Run Vitest with the Testyn reporter and inferred Git metadata.
+
+inputs:
+  project-slug:
+    description: Testyn project slug.
+    required: true
+  api-token:
+    description: Testyn API token from secrets.
+    required: true
+  layer:
+    description: Test layer.
+    default: backend
+  trigger-type:
+    description: Test trigger type.
+    default: push
+  branch:
+    description: Branch name. Defaults to GITHUB_HEAD_REF or GITHUB_REF_NAME.
+    default: ""
+  commit-sha:
+    description: Commit SHA. Defaults to GITHUB_SHA.
+    default: ""
+  working-directory:
+    description: Directory where commands run.
+    default: "."
+  test-command:
+    description: Vitest command with reporter enabled.
+    default: pnpm exec vitest run --reporter=default --reporter=@fulldevlabs/testyn-reporter-vitest
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node and pnpm
+      uses: fulldevlabs/testyn-actions/setup-node-pnpm@v1
+
+    - name: Install dependencies
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: pnpm install --frozen-lockfile
+
+    - name: Run Vitest
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        TESTYN_PROJECT_SLUG: ${{ inputs.project-slug }}
+        TESTYN_API_TOKEN: ${{ inputs.api-token }}
+        TESTYN_LAYER: ${{ inputs.layer }}
+        TESTYN_TRIGGER_TYPE: ${{ inputs.trigger-type }}
+        TESTYN_BRANCH: ${{ inputs.branch }}
+        TESTYN_COMMIT_SHA: ${{ inputs.commit-sha }}
+      run: |
+        export TESTYN_BRANCH="${TESTYN_BRANCH:-${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}}"
+        export TESTYN_COMMIT_SHA="${TESTYN_COMMIT_SHA:-$GITHUB_SHA}"
+        ${{ inputs.test-command }}

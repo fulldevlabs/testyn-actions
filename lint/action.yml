@@ -1,0 +1,54 @@
+name: Lint
+description: Run eslint, prettier checks, and repository style standards.
+
+inputs:
+  node-version:
+    description: Node.js version.
+    default: "22"
+  pnpm-version:
+    description: pnpm version.
+    default: "9"
+  working-directory:
+    description: Directory where commands run.
+    default: "."
+  install-command:
+    description: Dependency install command.
+    default: pnpm install --frozen-lockfile
+  eslint-command:
+    description: ESLint command.
+    default: pnpm lint
+  prettier-command:
+    description: Prettier check command.
+    default: pnpm format:check
+  standards-command:
+    description: Style standards command.
+    default: pnpm run test:standards --if-present
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node and pnpm
+      uses: fulldevlabs/testyn-actions/setup-node-pnpm@v1
+      with:
+        node-version: ${{ inputs.node-version }}
+        pnpm-version: ${{ inputs.pnpm-version }}
+
+    - name: Install dependencies
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: ${{ inputs.install-command }}
+
+    - name: ESLint
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: ${{ inputs.eslint-command }}
+
+    - name: Prettier
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: ${{ inputs.prettier-command }}
+
+    - name: Style standards
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: ${{ inputs.standards-command }}
