@@ -6,8 +6,8 @@ inputs:
     description: Node.js version.
     default: "22"
   pnpm-version:
-    description: pnpm version managed by Corepack.
-    default: "9"
+    description: "Explicit pnpm version override. Leave empty to auto-detect from packageManager field."
+    default: ""
 
 runs:
   using: composite
@@ -26,9 +26,3 @@ runs:
       with:
         node-version: ${{ inputs.node-version }}
         cache: pnpm
-
-    - name: Enable Corepack
-      shell: bash
-      run: |
-        corepack enable
-        corepack prepare pnpm@${{ inputs.pnpm-version }} --activate
