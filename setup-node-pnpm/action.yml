@@ -7,7 +7,7 @@ inputs:
     default: "22"
   pnpm-version:
     description: "Explicit pnpm version override. Leave empty to auto-detect from packageManager field."
-    default: ""
+    default: "11.1.3"
 
 runs:
   using: composite
